@@ -1,36 +1,41 @@
 // Resolves a public/ file against the deploy base (e.g. /portfolio/ on GitHub Pages).
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
 
-const LANGUAGES = [
-  "JavaScript",
-  "TypeScript",
-  "Python",
-  "Go",
-  "C#",
-  "Rust",
-];
-
 export const STACK = [
   {
     label: "Languages",
-    items: LANGUAGES,
+    items: ["TypeScript", "JavaScript", "Python", "Go", "C#"],
   },
   {
     label: "Frontend",
-    items: ["React", "Svelte", "Tailwind CSS"],
+    items: ["React", "Next.js", "Astro", "Tailwind CSS"],
   },
   {
-    label: "Backend",
+    label: "Backend & data",
     items: [
       "Node.js",
       "Express",
+      "Hono",
       "NestJS",
-      "Go (net/http)",
       "Socket.IO",
-      "Axum",
+      "Better Auth",
+      "Zod",
+      "PostgreSQL",
+      "Drizzle ORM",
     ],
   },
-  { label: "Tools", items: ["Docker", "Git"] },
+  {
+    label: "Infra & tooling",
+    items: [
+      "Docker",
+      "Docker Compose",
+      "GitHub Actions",
+      "GitLab CI",
+      "Linux",
+      "Proxmox",
+      "LLM APIs",
+    ],
+  },
 ];
 
 export const SOCIALS = [
@@ -47,7 +52,7 @@ export const SOCIALS = [
   {
     name: "Email",
     href: "mailto:kovacszsombor1234@gmail.com",
-    handle: "kovacszsombor1234@gmail.com",
+    handle: "kovacszsombor1234",
   },
 ];
 
@@ -112,6 +117,13 @@ export const PROJECTS = [
     live: "",
   },
 ];
+
+export type Project = (typeof PROJECTS)[number];
+
+export const NOW = {
+  title: "Under the hood.",
+  body: "I'm learning C and Go, and going deeper into the fundamentals. I like understanding what the tools are built on, not just using them.",
+};
 
 export const BACKGROUND = [
   {
