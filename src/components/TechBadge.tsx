@@ -5,10 +5,7 @@ export default function TechBadge({
   name: string;
   size?: "xs" | "sm";
 }) {
-  const sizing =
-    size === "xs"
-      ? "px-2 py-px text-xs"
-      : "px-2.5 py-0.5 text-sm";
+  const sizing = size === "xs" ? "px-2 py-px text-xs" : "px-2.5 py-0.5 text-sm";
 
   return (
     <span

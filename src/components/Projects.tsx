@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Card from "./Card";
 import TechBadge from "./TechBadge";
-import { PROJECTS } from "../lib/CONSTANTS";
+import { PROJECTS, type Project } from "../lib/CONSTANTS";
 
 // Bento layout on a 6-column grid, three rows of equal height.
 // Row 1: 4 + 2, row 2: 2 + 4, row 3: 4 + 2.
@@ -14,7 +14,7 @@ const SPANS = [
   "md:col-span-2",
 ];
 
-const WIDE = new Set(["md:col-span-4"]);
+const WIDE = "md:col-span-4";
 
 // Shows as many lines of text as the available (fixed) height can hold.
 function FitText({ children }: { children: string }) {
@@ -43,7 +43,7 @@ function FitText({ children }: { children: string }) {
     <div ref={box} className="relative min-h-0 flex-1">
       <p
         ref={text}
-        className="absolute inset-x-0 top-0 leading-relaxed text-text-muted"
+        className="absolute inset-x-0 top-0 text-sm leading-5 text-text-muted"
         style={{
           display: "-webkit-box",
           WebkitBoxOrient: "vertical",
@@ -57,8 +57,6 @@ function FitText({ children }: { children: string }) {
     </div>
   );
 }
-
-type Project = (typeof PROJECTS)[number];
 
 function Carousel({ images, name }: { images: string[]; name: string }) {
   const [i, setI] = useState(0);
@@ -78,7 +76,7 @@ function Carousel({ images, name }: { images: string[]; name: string }) {
   if (n === 0) return null;
 
   const arrow =
-    "absolute top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-card/80 text-text outline-none backdrop-blur transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-text/40";
+    "absolute top-1/2 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-card/80 text-text outline-none backdrop-blur transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent";
 
   return (
     <div className="relative h-72 shrink-0 border-b border-border bg-bg">
@@ -113,7 +111,7 @@ function Carousel({ images, name }: { images: string[]; name: string }) {
                 type="button"
                 aria-label={`Show image ${d + 1}`}
                 onClick={() => setI(d)}
-                className={`h-1.5 cursor-pointer rounded-full outline-none transition-all focus-visible:ring-2 focus-visible:ring-text/40 ${
+                className={`h-1.5 cursor-pointer rounded-full outline-none transition-all focus-visible:ring-2 focus-visible:ring-accent ${
                   d === i ? "w-5 bg-text" : "w-1.5 bg-text-label hover:bg-accent"
                 }`}
               />
@@ -212,7 +210,7 @@ function ProjectDialog({
         <Carousel images={project.images} name={project.name} />
         <div className="flex flex-col gap-5 p-6">
           <div className="flex items-start justify-between gap-4">
-            <h2 className="text-3xl leading-none font-semibold tracking-tight">
+            <h2 className="font-display text-3xl leading-none tracking-tight">
               {project.name}
             </h2>
             <button
@@ -220,7 +218,7 @@ function ProjectDialog({
               onClick={requestClose}
               autoFocus
               aria-label="Close"
-              className="cursor-pointer rounded-chip border border-border px-3 py-1 font-mono text-xs text-text-muted outline-none transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-text focus-visible:ring-2 focus-visible:ring-text/40"
+              className="cursor-pointer rounded-chip border border-border px-3 py-1 font-mono text-xs text-text-muted outline-none transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-text focus-visible:ring-2 focus-visible:ring-accent"
             >
               Close ✕
             </button>
@@ -228,14 +226,14 @@ function ProjectDialog({
 
           {project.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
-              {project.tags.map((t) => (
-                <TechBadge key={t} name={t} size="xs" />
+              {project.tags.map((tag) => (
+                <TechBadge key={tag} name={tag} size="xs" />
               ))}
             </div>
           )}
 
           <div>
-            <p className="mb-1.5 font-mono text-xs tracking-wider text-text-label uppercase">
+            <p className="mb-1.5 text-sm font-semibold text-text">
               What it does
             </p>
             <p className="leading-relaxed text-text-muted">
@@ -245,7 +243,7 @@ function ProjectDialog({
 
           {project.role && (
             <div>
-              <p className="mb-1.5 font-mono text-xs tracking-wider text-text-label uppercase">
+              <p className="mb-1.5 text-sm font-semibold text-text">
                 What I did
               </p>
               <p className="leading-relaxed text-text-muted">{project.role}</p>
@@ -259,7 +257,7 @@ function ProjectDialog({
                   href={project.repo}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-chip border border-border px-3 py-1 text-text outline-none transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-text/40"
+                  className="rounded-chip border border-border px-3 py-1 text-text outline-none transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   GitHub ↗
                 </a>
@@ -269,7 +267,7 @@ function ProjectDialog({
                   href={liveHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-chip border border-border px-3 py-1 text-text outline-none transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-text/40"
+                  className="rounded-chip border border-border px-3 py-1 text-text outline-none transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   Live ↗
                 </a>
@@ -287,8 +285,8 @@ export default function Projects({ onClose }: { onClose: () => void }) {
     project: Project;
     from: DOMRect;
   } | null>(null);
-  const open = (p: Project, el: HTMLElement) =>
-    setSelected({ project: p, from: el.getBoundingClientRect() });
+  const open = (project: Project, el: HTMLElement) =>
+    setSelected({ project, from: el.getBoundingClientRect() });
   const grid = useRef<HTMLDivElement>(null);
 
   // Start with the first card focused so the keyboard works right away.
@@ -316,34 +314,24 @@ export default function Projects({ onClose }: { onClose: () => void }) {
   };
 
   const backClass =
-    "group flex items-center justify-center gap-3 rounded-xl border border-border bg-card px-4 py-4 text-3xl leading-none font-semibold tracking-tight text-text-muted outline-none transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-text focus-visible:ring-2 focus-visible:ring-text/40 sm:text-4xl";
-  const backInner = (
-    <>
-      <span
-        aria-hidden
-        className="leading-none transition-transform group-hover:-translate-x-0.5"
-      >
-        ←
-      </span>
-      Back
-    </>
-  );
+    "group flex items-center justify-center gap-3 rounded-xl border border-border bg-card px-4 py-4 font-display text-3xl leading-none font-semibold tracking-tight text-text-muted outline-none transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-text focus-visible:ring-2 focus-visible:ring-accent sm:text-4xl";
+
   return (
     <div className="flex flex-col gap-4">
-      <div
-        className="view-rise grid grid-cols-3 gap-4"
-        style={{ animationDelay: "120ms" }}
-      >
+      <div className="view-rise grid grid-cols-3 gap-4">
         <button type="button" onClick={onClose} className={backClass}>
-          {backInner}
+          <span
+            aria-hidden
+            className="leading-none transition-transform group-hover:-translate-x-0.5"
+          >
+            ←
+          </span>
+          Back
         </button>
         <Card className="col-span-2 flex items-center justify-between gap-4 px-6! py-4! hover:border-border-hover">
-          <h1 className="text-3xl leading-none font-semibold tracking-tight text-text sm:text-4xl">
+          <h1 className="font-display text-3xl leading-none font-semibold tracking-tight text-text sm:text-4xl">
             Projects
           </h1>
-          <span className="rounded-chip border border-border px-2.5 py-0.5 font-mono text-xs text-text-muted">
-            {PROJECTS.length} projects
-          </span>
         </Card>
       </div>
 
@@ -352,47 +340,48 @@ export default function Projects({ onClose }: { onClose: () => void }) {
         onKeyDown={onGridKey}
         className="grid grid-cols-1 gap-4 md:auto-rows-[clamp(11rem,calc((100vh-15rem)/3),14rem)] md:grid-cols-6"
       >
-        {PROJECTS.map((p, i) => (
+        {PROJECTS.map((project, i) => (
           <Card
-            key={p.name}
+            key={project.name}
             role="button"
             tabIndex={0}
-            onClick={(e) => open(p, e.currentTarget)}
+            aria-label={`Open ${project.name} case study`}
+            onClick={(e) => open(project, e.currentTarget)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                open(p, e.currentTarget);
+                open(project, e.currentTarget);
               }
             }}
-            className={`view-rise group cursor-pointer flex-col overflow-hidden p-0! outline-none transition-colors hover:border-accent/60 hover:bg-accent/[0.08] focus-visible:ring-2 focus-visible:ring-text/40 ${SPANS[i % SPANS.length]} flex ${
-              WIDE.has(SPANS[i % SPANS.length]) ? "md:flex-row" : ""
+            className={`view-rise group flex cursor-pointer flex-col overflow-hidden p-0! outline-none transition-colors hover:border-accent/60 hover:bg-accent/[0.08] focus-visible:ring-2 focus-visible:ring-accent ${SPANS[i % SPANS.length]} ${
+              SPANS[i % SPANS.length] === WIDE ? "md:flex-row" : ""
             }`}
             style={{ animationDelay: `${170 + i * 30}ms` }}
           >
             <div
               className={`shrink-0 overflow-hidden border-b border-border md:border-b-0 ${
-                WIDE.has(SPANS[i % SPANS.length])
+                SPANS[i % SPANS.length] === WIDE
                   ? "h-1/4 min-h-12 md:h-auto md:w-1/3 md:border-r"
                   : "h-1/4 min-h-12 md:border-b"
               }`}
             >
-              {p.images[0] ? (
+              {project.images[0] ? (
                 <img
-                  src={p.images[0]}
-                  alt={`${p.name} preview`}
+                  src={project.images[0]}
+                  alt={`${project.name} preview`}
                   loading="lazy"
                   className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-bg font-mono text-sm tracking-wider text-text-label">
-                  {p.name}
+                  {project.name}
                 </div>
               )}
             </div>
             <div className="flex min-h-0 flex-1 flex-col gap-2 p-4">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="truncate text-2xl font-semibold tracking-tight text-text">
-                  {p.name}
+                <h2 className="truncate font-display text-2xl font-semibold tracking-tight text-text">
+                  {project.name}
                 </h2>
                 <span
                   aria-hidden
@@ -401,16 +390,17 @@ export default function Projects({ onClose }: { onClose: () => void }) {
                   Details ↗
                 </span>
               </div>
-              <FitText>{p.description}</FitText>
+              <FitText>{project.blurb}</FitText>
               <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
-                {p.tags.map((t) => (
-                  <TechBadge key={t} name={t} size="xs" />
+                {project.tags.slice(0, 3).map((tag) => (
+                  <TechBadge key={tag} name={tag} size="xs" />
                 ))}
               </div>
             </div>
           </Card>
         ))}
       </div>
+
       {selected && (
         <ProjectDialog
           project={selected.project}
