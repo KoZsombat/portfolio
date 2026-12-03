@@ -1,33 +1,32 @@
 @import "tailwindcss";
 
-/* Palette sampled from the supplied swatch strip.
-   Surfaces and text are the strip's blue-grey neutrals (#0b1019 backdrop,
-   #65738c / #71717a / #737373) darkened for a dark UI; the single accent is
-   the exact olive swatch, #7c7c69. */
 @theme {
   /* Surfaces */
-  --color-bg: #0b1019; /* page */
-  --color-card: #161f2f; /* cards */
+  --color-bg: #14110e;
+  --color-surface: #1a1612;
+  --color-surface-2: #211b16;
+  --color-card: #1e1915;
 
   /* Borders */
-  --color-border: #2a374e; /* card, chip and divider borders */
-  --color-border-hover: #3d4c68; /* neutral hover borders */
+  --color-border: #3a3028;
+  --color-border-hover: #57483b;
 
   /* Text */
-  --color-text: #eef0f4; /* primary text */
-  --color-text-muted: #b0b7c4; /* body and secondary text */
-  --color-text-label: #929aa9; /* small uppercase mono labels */
+  --color-text: #f3ede2;
+  --color-text-muted: #c4b8a7;
+  --color-text-label: #9b8d7c;
 
-  /* One accent: the olive swatch, lifted so it stays the noticeable colour. */
-  --color-accent: #b0b192;
+  /* One accent, used as a field instead of a decoration. */
+  --color-accent: #c9c6a1;
+  --color-accent-ink: #16140d;
 
-  /* Self-hosted via @fontsource; imported in main.tsx. */
-  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  /* One typeface across the whole site. */
+  --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-mono: "Bricolage Grotesque Variable", system-ui, sans-serif;
 
-  /* Corner rounding. Use as rounded-card, rounded-chip. */
-  --radius-card: 20px; /* cards */
-  --radius-chip: 16px; /* tags and pill buttons */
+  --radius-card: 12px;
+  --radius-chip: 16px;
 }
 
 :root {
@@ -38,21 +37,45 @@
   );
   background-size: 22px 22px;
   color: var(--color-text);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
 
-/* Staggered entrance for the projects view. */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* One shared entrance, used sparingly. */
 @keyframes view-rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
 }
 
 .view-rise {
-  animation: view-rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: view-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .view-rise {
     animation: none;
   }
