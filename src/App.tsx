@@ -1,10 +1,14 @@
 import Card from "./components/Card";
-import LocalTime from "./components/LocalTime";
 import Header from "./components/Header";
-import TechBadge from "./components/TechBadge";
 import Projects from "./components/Projects";
-import { useEffect, useRef, useState } from "react";
-import { STACK, SOCIALS, BACKGROUND } from "./lib/CONSTANTS";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  BACKGROUND,
+  NOW,
+  PROJECTS,
+  SOCIALS,
+  STACK,
+} from "./lib/CONSTANTS";
 
 type Phase = "closed" | "opening" | "open" | "closing";
 
@@ -13,24 +17,30 @@ function App() {
   const [areaHeight, setAreaHeight] = useState(0);
   const [hideGrid, setHideGrid] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+  const scrollY = useRef(0);
 
   const openProjects = () => {
     if (phase !== "closed") return;
+    scrollY.current = window.scrollY;
     setPhase("opening");
+    window.scrollTo({ top: 0, behavior: "instant" });
     window.setTimeout(() => {
       setHideGrid(true);
       setPhase("open");
     }, 110);
   };
 
-  const closeProjects = () => {
+  const closeProjects = useCallback(() => {
     if (phase !== "open") return;
     setPhase("closing");
     window.setTimeout(() => {
       setHideGrid(false);
-      requestAnimationFrame(() => setPhase("closed"));
+      requestAnimationFrame(() => {
+        setPhase("closed");
+        window.scrollTo({ top: scrollY.current, behavior: "instant" });
+      });
     }, 110);
-  };
+  }, [phase]);
 
   useEffect(() => {
     if (phase !== "open") return;
@@ -40,7 +50,7 @@ function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, [phase, closeProjects]);
 
   // Track the projects view's height while it is mounted so the page reserves
   // exactly that much room once the home cards are taken out of layout.
@@ -58,6 +68,7 @@ function App() {
 
   const expanded = phase === "open";
   const ease = "cubic-bezier(.16,1,.3,1)";
+  const featured = PROJECTS.find((project) => project.name === "filc") ?? PROJECTS[0];
 
   return (
     <div className="min-h-screen">
@@ -89,6 +100,7 @@ function App() {
               </div>
             </div>
           )}
+
           <div
             className="grid grid-cols-1 gap-4 transition-[opacity,transform] duration-100 lg:grid-cols-9"
             style={{
@@ -97,69 +109,74 @@ function App() {
               display: hideGrid ? "none" : undefined,
             }}
           >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:grid-rows-[1fr_auto] lg:col-span-6">
-              <Card className="view-rise flex flex-col justify-between gap-6 hover:border-border-hover sm:col-span-2">
-                <p className="font-mono text-xs tracking-wider text-accent uppercase">
-                  Full-stack developer
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
+              <Card className="view-rise flex flex-col justify-between gap-5 hover:border-border-hover sm:col-span-2">
+                <p className="text-base leading-relaxed text-text-muted sm:text-lg">
+                  Software Engineer
                 </p>
-                <h1 className="text-5xl leading-[0.95] font-semibold tracking-tighter text-text sm:text-6xl xl:text-7xl">
+                <h1 className="font-display text-5xl leading-[0.95] font-semibold tracking-tighter text-text sm:text-6xl xl:text-7xl">
                   Zsombor Kovács
                 </h1>
+                <p className="max-w-md text-sm leading-relaxed text-text-muted">
+                  I can work across the whole path: schema, API, UI and deploy.
+                  I like the decisions that connect those layers, and following
+                  a change from the database to the screen.
+                </p>
               </Card>
-              {BACKGROUND.map((group, i) => (
-                <Card
-                  key={group.label}
-                  className="view-rise flex flex-col justify-between gap-6 hover:border-border-hover"
-                  style={{ animationDelay: `${40 + i * 40}ms` }}
-                >
-                  <p className="font-mono text-xs tracking-wider text-text-label uppercase">
-                    {group.label}
-                  </p>
-                  <div className="flex flex-col gap-4">
-                    {group.items.map((item) => (
-                      <div key={item.title} className="flex flex-col gap-0.5">
-                        <p className="text-xl leading-tight font-semibold tracking-tight text-balance text-text">
-                          {item.title}
-                        </p>
-                        <p className="text-sm text-text-muted sm:text-base">
-                          {item.meta}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </Card>
-              ))}
-            </div>
-            <Card
-              className="view-rise hover:border-border-hover lg:col-span-3"
-              style={{ animationDelay: "60ms" }}
-            >
-              <div className="flex justify-between font-mono text-xs tracking-wider text-text-label uppercase">
-                <p>Stack &amp; tools</p>
-                <p>Daily drivers</p>
-              </div>
-              <div className="mt-4 flex flex-col gap-3.5">
-                {STACK.map((group) => (
+              <div
+                className="view-rise grid gap-5 py-5 sm:col-span-2 sm:grid-cols-2"
+                style={{ animationDelay: "40ms" }}
+              >
+                {BACKGROUND.map((group) => (
                   <div key={group.label}>
-                    <p className="mb-1.5 text-xs text-text-muted">
-                      {group.label}
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
+                    <p className="text-xs text-text-muted">{group.label}</p>
+                    <div className="mt-2 flex flex-col gap-3">
                       {group.items.map((item) => (
-                        <TechBadge key={item} name={item} />
+                        <div key={item.title}>
+                          <p className="text-lg leading-tight font-semibold tracking-tight text-balance text-text">
+                            {item.title}
+                          </p>
+                          <p className="text-sm text-text-muted">
+                            {item.meta}
+                          </p>
+                        </div>
                       ))}
                     </div>
                   </div>
                 ))}
               </div>
-            </Card>
+            </div>
+
             <Card
-              className="view-rise hover:border-border-hover lg:col-span-3"
-              style={{ animationDelay: "100ms" }}
+              className="view-rise flex flex-col hover:border-border-hover lg:col-span-3"
+              style={{ animationDelay: "60ms" }}
             >
-              <LocalTime />
+              <ul className="grid flex-1 grid-rows-4">
+                {STACK.map((group) => (
+                  <li
+                    key={group.label}
+                    className="flex flex-col justify-center py-2"
+                  >
+                    <p className="text-xs text-text-muted">{group.label}</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-text">
+                      {group.items.join(", ")}
+                    </p>
+                  </li>
+                ))}
+              </ul>
             </Card>
-            <div className="grid grid-cols-1 gap-4 lg:col-span-6 lg:grid-cols-6 lg:grid-rows-[auto_1fr]">
+
+            <div
+              className="view-rise flex flex-col justify-center rounded-xl border border-accent bg-accent p-6 text-accent-ink lg:col-span-3"
+              style={{ animationDelay: "80ms" }}
+            >
+              <h2 className="font-display text-2xl leading-[0.95] tracking-tight sm:text-3xl">
+                {NOW.title}
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed">{NOW.body}</p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 lg:col-span-6 lg:grid-cols-6">
               {SOCIALS.map((social, i) => (
                 <Card
                   key={social.name}
@@ -172,10 +189,12 @@ function App() {
                       social.href.startsWith("mailto:") ? undefined : "_blank"
                     }
                     rel="noreferrer"
-                    className="flex flex-col gap-1 outline-none focus-visible:ring-2 focus-visible:ring-text/40"
+                    className="flex flex-col gap-1 outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <div className="flex items-start justify-between">
-                      <p className="font-semibold text-text">{social.name}</p>
+                      <p className="font-semibold text-text">
+                        {social.name}
+                      </p>
                       <span
                         aria-hidden
                         className="text-text-label transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
@@ -189,35 +208,46 @@ function App() {
                   </a>
                 </Card>
               ))}
-              <Card
-                className="view-rise group overflow-hidden p-0! hover:border-accent/60 hover:bg-accent/[0.08] has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-text/40 lg:col-span-6"
-                style={{
-                  animationDelay: "200ms",
-                  backgroundImage:
-                    "radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--color-accent) 5%, transparent), transparent 60%)",
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={openProjects}
-                  className="flex h-full w-full cursor-pointer flex-col p-6 text-left outline-none"
+              {featured && (
+                <Card
+                  className="view-rise group overflow-hidden p-0! hover:border-accent/60 has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-accent lg:col-span-6"
+                  style={{ animationDelay: "200ms" }}
                 >
-                  <div className="flex items-start justify-between">
-                    <p className="text-4xl leading-[0.9] font-semibold tracking-tighter text-text sm:text-5xl">
-                      Projects
-                    </p>
-                    <span
-                      aria-hidden
-                      className="text-xl text-accent transition-[translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    >
-                      ↗
+                  <button
+                    type="button"
+                    onClick={openProjects}
+                    className="relative flex h-44 w-full cursor-pointer flex-col justify-end overflow-hidden text-left outline-none"
+                  >
+                    <img
+                      src={featured.images[0]}
+                      alt={`${featured.name} preview`}
+                      className="absolute inset-0 h-full w-full object-cover object-[50%_35%] transition-transform duration-700 group-hover:scale-[1.02]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
+                    <span className="absolute top-4 left-4 flex items-center gap-2 bg-bg/70 px-2 py-1 text-[11px] text-text backdrop-blur-sm">
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                      timetable import
                     </span>
-                  </div>
-                  <p className="mt-auto max-w-lg pt-4 leading-relaxed text-text-muted">
-                    Pinned and recent work from my GitHub.
-                  </p>
-                </button>
-              </Card>
+                    <span className="absolute top-4 right-4 flex items-center gap-2 bg-bg/70 px-2 py-1 text-[11px] text-text backdrop-blur-sm">
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                      lesson merge
+                    </span>
+                    <div className="relative mt-auto flex w-full items-end justify-between gap-4 border-t border-border/60 bg-bg/85 p-4 backdrop-blur-sm">
+                      <div>
+                        <p className="font-display text-2xl leading-none font-semibold tracking-tight text-text">
+                          {featured.name}
+                        </p>
+                        <p className="mt-1 max-w-sm text-sm leading-relaxed text-text-muted">
+                          {featured.blurb}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-xs text-text-label transition-colors group-hover:text-accent">
+                        All projects ↗
+                      </span>
+                    </div>
+                  </button>
+                </Card>
+              )}
             </div>
           </div>
         </main>
