@@ -216,7 +216,7 @@ function App() {
                   <button
                     type="button"
                     onClick={openProjects}
-                    className="relative flex h-44 w-full cursor-pointer flex-col justify-end overflow-hidden text-left outline-none"
+                    className="relative flex h-80 w-full cursor-pointer flex-col justify-end overflow-hidden text-left outline-none sm:h-44"
                   >
                     <img
                       src={featured.images[0]}

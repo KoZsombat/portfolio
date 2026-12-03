@@ -16,8 +16,14 @@ const SPANS = [
 
 const WIDE = "md:col-span-4";
 
-// Shows as many lines of text as the available (fixed) height can hold.
-function FitText({ children }: { children: string }) {
+// Fits the blurb to the fixed desktop card height. Mobile shows the full text.
+function FitText({
+  children,
+  className = "",
+}: {
+  children: string;
+  className?: string;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLParagraphElement>(null);
   const [fit, setFit] = useState({ lines: 1, height: 0 });
@@ -40,7 +46,7 @@ function FitText({ children }: { children: string }) {
   }, []);
 
   return (
-    <div ref={box} className="relative min-h-0 flex-1">
+    <div ref={box} className={`relative min-h-0 flex-1 ${className}`}>
       <p
         ref={text}
         className="absolute inset-x-0 top-0 text-sm leading-5 text-text-muted"
@@ -314,11 +320,11 @@ export default function Projects({ onClose }: { onClose: () => void }) {
   };
 
   const backClass =
-    "group flex items-center justify-center gap-3 rounded-xl border border-border bg-card px-4 py-4 font-display text-3xl leading-none font-semibold tracking-tight text-text-muted outline-none transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-text focus-visible:ring-2 focus-visible:ring-accent sm:text-4xl";
+    "group flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-3 font-display text-2xl leading-none font-semibold tracking-tight text-text-muted outline-none transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-text focus-visible:ring-2 focus-visible:ring-accent sm:gap-3 sm:px-4 sm:py-4 sm:text-4xl";
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="view-rise grid grid-cols-3 gap-4">
+      <div className="view-rise grid grid-cols-[auto_1fr] gap-4">
         <button type="button" onClick={onClose} className={backClass}>
           <span
             aria-hidden
@@ -328,7 +334,7 @@ export default function Projects({ onClose }: { onClose: () => void }) {
           </span>
           Back
         </button>
-        <Card className="col-span-2 flex items-center justify-between gap-4 px-6! py-4! hover:border-border-hover">
+        <Card className="flex items-center justify-between gap-4 px-4! py-4! hover:border-border-hover sm:px-6!">
           <h1 className="font-display text-3xl leading-none font-semibold tracking-tight text-text sm:text-4xl">
             Projects
           </h1>
@@ -359,10 +365,10 @@ export default function Projects({ onClose }: { onClose: () => void }) {
             style={{ animationDelay: `${170 + i * 30}ms` }}
           >
             <div
-              className={`shrink-0 overflow-hidden border-b border-border md:border-b-0 ${
+              className={`min-w-0 shrink-0 overflow-hidden border-b border-border md:border-b-0 ${
                 SPANS[i % SPANS.length] === WIDE
-                  ? "h-1/4 min-h-12 md:h-auto md:w-1/3 md:border-r"
-                  : "h-1/4 min-h-12 md:border-b"
+                  ? "h-44 min-h-12 md:h-auto md:w-1/3 md:border-r"
+                  : "h-44 min-h-12 md:h-1/4 md:border-b"
               }`}
             >
               {project.images[0] ? (
@@ -380,7 +386,7 @@ export default function Projects({ onClose }: { onClose: () => void }) {
             </div>
             <div className="flex min-h-0 flex-1 flex-col gap-2 p-4">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="truncate font-display text-2xl font-semibold tracking-tight text-text">
+                <h2 className="truncate font-display text-xl font-semibold tracking-tight text-text lg:text-2xl">
                   {project.name}
                 </h2>
                 <span
@@ -390,7 +396,10 @@ export default function Projects({ onClose }: { onClose: () => void }) {
                   Details ↗
                 </span>
               </div>
-              <FitText>{project.blurb}</FitText>
+              <p className="text-sm leading-5 text-text-muted md:hidden">
+                {project.blurb}
+              </p>
+              <FitText className="hidden md:block">{project.blurb}</FitText>
               <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
                 {project.tags.slice(0, 3).map((tag) => (
                   <TechBadge key={tag} name={tag} size="xs" />
