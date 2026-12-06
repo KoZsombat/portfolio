@@ -1,13 +1,15 @@
 import Card from "./components/Card";
 import Header from "./components/Header";
-import Projects from "./components/Projects";
+import Projects, { ProjectDialog } from "./components/Projects";
+import TechBadge from "./components/TechBadge";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BACKGROUND,
+  MAIN_PROJECTS,
   NOW,
   PROJECTS,
   SOCIALS,
-  STACK,
+  type Project,
 } from "./lib/CONSTANTS";
 
 type Phase = "closed" | "opening" | "open" | "closing";
@@ -69,6 +71,16 @@ function App() {
   const expanded = phase === "open";
   const ease = "cubic-bezier(.16,1,.3,1)";
   const featured = PROJECTS.find((project) => project.name === "filc") ?? PROJECTS[0];
+  const mainProjects = MAIN_PROJECTS.flatMap((name) => {
+    const project = PROJECTS.find((p) => p.name === name);
+    return project ? [project] : [];
+  });
+  const [selected, setSelected] = useState<{
+    project: Project;
+    from: DOMRect;
+  } | null>(null);
+  const openProject = (project: Project, el: HTMLElement) =>
+    setSelected({ project, from: el.getBoundingClientRect() });
 
   return (
     <div className="min-h-screen">
@@ -118,9 +130,8 @@ function App() {
                   Zsombor Kovács
                 </h1>
                 <p className="max-w-md text-sm leading-relaxed text-text-muted">
-                  I can work across the whole path: schema, API, UI and deploy.
-                  I like the decisions that connect those layers, and following
-                  a change from the database to the screen.
+                  I work across the whole path: schema, API, UI and deploy, and
+                  I like building things that help me or anybody.
                 </p>
               </Card>
               <div
@@ -147,24 +158,53 @@ function App() {
               </div>
             </div>
 
-            <Card
-              className="view-rise flex flex-col hover:border-border-hover lg:col-span-3"
+            <div
+              className="view-rise flex flex-col gap-4 lg:col-span-3"
               style={{ animationDelay: "60ms" }}
             >
-              <ul className="grid flex-1 grid-rows-4">
-                {STACK.map((group) => (
-                  <li
-                    key={group.label}
-                    className="flex flex-col justify-center py-2"
+              {mainProjects.map((project) => (
+                <Card
+                  key={project.name}
+                  className="flex-1 overflow-hidden p-0! transition-colors hover:border-accent/60 has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-accent"
+                >
+                  <button
+                    type="button"
+                    aria-label={`Open ${project.name} details`}
+                    onClick={(e) => openProject(project, e.currentTarget)}
+                    className="group flex h-full w-full cursor-pointer flex-col overflow-hidden text-left outline-none"
                   >
-                    <p className="text-xs text-text-muted">{group.label}</p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-text">
-                      {group.items.join(", ")}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </Card>
+                    <div className="h-32 shrink-0 overflow-hidden border-b border-border sm:h-24">
+                      <img
+                        src={project.images[0]}
+                        alt={`${project.name} preview`}
+                        className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-4">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h2 className="truncate font-display text-xl font-semibold tracking-tight text-text">
+                          {project.name}
+                        </h2>
+                        <span
+                          aria-hidden
+                          className="shrink-0 font-mono text-xs text-text-label transition-[color,translate] group-hover:translate-x-0.5 group-hover:text-accent"
+                        >
+                          Details ↗
+                        </span>
+                      </div>
+                      <p className="line-clamp-2 shrink-0 text-sm leading-5 text-text-muted">
+                        {project.blurb}
+                      </p>
+                      <div className="mt-auto flex flex-wrap items-center gap-1.5">
+                        {project.tags.slice(0, 3).map((tag) => (
+                          <TechBadge key={tag} name={tag} size="xs" />
+                        ))}
+                      </div>
+                    </div>
+                  </button>
+                </Card>
+              ))}
+            </div>
 
             <div
               className="view-rise flex flex-col justify-center rounded-xl border border-accent bg-accent p-6 text-accent-ink lg:col-span-3"
@@ -216,6 +256,7 @@ function App() {
                   <button
                     type="button"
                     onClick={openProjects}
+                    aria-label="Open the full project list"
                     className="relative flex h-80 w-full cursor-pointer flex-col justify-end overflow-hidden text-left outline-none sm:h-44"
                   >
                     <img
@@ -232,7 +273,7 @@ function App() {
                       <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                       lesson merge
                     </span>
-                    <div className="relative mt-auto flex w-full items-end justify-between gap-4 border-t border-border/60 bg-bg/85 p-4 backdrop-blur-sm">
+                    <div className="relative mt-auto flex w-full flex-col gap-3 border-t border-border/60 bg-bg/85 p-4 backdrop-blur-sm sm:flex-row sm:items-end sm:justify-between sm:gap-4">
                       <div>
                         <p className="font-display text-2xl leading-none font-semibold tracking-tight text-text">
                           {featured.name}
@@ -241,9 +282,15 @@ function App() {
                           {featured.blurb}
                         </p>
                       </div>
-                      <span className="shrink-0 text-xs text-text-label transition-colors group-hover:text-accent">
-                        All projects ↗
-                      </span>
+                      <div className="shrink-0 sm:text-right">
+                        <span className="inline-flex items-center gap-1.5 rounded-chip border border-border bg-bg/80 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-text transition-colors group-hover:border-accent/60 group-hover:bg-accent group-hover:text-accent-ink">
+                          View all {PROJECTS.length} projects
+                          <span aria-hidden>→</span>
+                        </span>
+                        <p className="mt-1.5 text-[11px] leading-snug text-text-muted">
+                          Opens the full list, each with details
+                        </p>
+                      </div>
                     </div>
                   </button>
                 </Card>
@@ -252,6 +299,14 @@ function App() {
           </div>
         </main>
       </div>
+
+      {selected && (
+        <ProjectDialog
+          project={selected.project}
+          from={selected.from}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </div>
   );
 }

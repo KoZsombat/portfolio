@@ -1,42 +1,8 @@
 // Resolves a public/ file against the deploy base (e.g. /portfolio/ on GitHub Pages).
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
 
-export const STACK = [
-  {
-    label: "Languages",
-    items: ["TypeScript", "JavaScript", "Python", "Go", "C#"],
-  },
-  {
-    label: "Frontend",
-    items: ["React", "Next.js", "Astro", "Tailwind CSS"],
-  },
-  {
-    label: "Backend & data",
-    items: [
-      "Node.js",
-      "Express",
-      "Hono",
-      "NestJS",
-      "Socket.IO",
-      "Better Auth",
-      "Zod",
-      "PostgreSQL",
-      "Drizzle ORM",
-    ],
-  },
-  {
-    label: "Infra & tooling",
-    items: [
-      "Docker",
-      "Docker Compose",
-      "GitHub Actions",
-      "GitLab CI",
-      "Linux",
-      "Proxmox",
-      "LLM APIs",
-    ],
-  },
-];
+// The two projects shown on the home page, in this order.
+export const MAIN_PROJECTS = ["nutrition-app", "petrik.hu"];
 
 export const SOCIALS = [
   {
