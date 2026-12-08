@@ -213,7 +213,7 @@ function App() {
                 </h1>
                 <p className="max-w-md text-sm leading-relaxed text-text-muted">
                   I work across the whole path: schema, API, UI and deploy, and
-                  I like building things that help me or anybody.
+                  I like building things that either help me or anyone.
                 </p>
               </Card>
               <div
