@@ -129,7 +129,7 @@ function Carousel({ images, name }: { images: string[]; name: string }) {
   );
 }
 
-function ProjectDialog({
+export function ProjectDialog({
   project,
   from,
   onClose,
