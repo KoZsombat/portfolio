@@ -1,7 +1,6 @@
 import Card from "./components/Card";
 import Header from "./components/Header";
 import Projects, { ProjectDialog } from "./components/Projects";
-import TechBadge from "./components/TechBadge";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BACKGROUND,
@@ -13,6 +12,90 @@ import {
 } from "./lib/CONSTANTS";
 
 type Phase = "closed" | "opening" | "open" | "closing";
+
+// Full-width strip that cycles through every project; one click opens the list.
+function FeaturedCarousel({
+  projects,
+  onOpen,
+}: {
+  projects: Project[];
+  onOpen: () => void;
+}) {
+  const [i, setI] = useState(0);
+  const n = projects.length;
+  const current = projects[i];
+
+  useEffect(() => {
+    if (n < 2) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => setI((c) => (c + 1) % n), 5000);
+    return () => window.clearInterval(t);
+  }, [n, i]);
+
+  return (
+    <div className="relative h-80 w-full sm:h-44">
+      {projects.map((project, idx) => (
+        <img
+          key={project.name}
+          src={project.images[0]}
+          alt=""
+          aria-hidden
+          className={`absolute inset-0 h-full w-full object-cover object-[50%_35%] transition-opacity duration-500 ${
+            idx === i ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      ))}
+      <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
+
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`Open the full project list, starting from ${current.name}`}
+        className="absolute inset-0 z-10 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
+      />
+
+      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-3 border-t border-border/60 bg-bg/85 p-4 backdrop-blur-sm sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-4">
+        <div className="pointer-events-none min-w-0">
+          <p className="truncate font-display text-2xl leading-none font-semibold tracking-tight text-text">
+            {current.name}
+          </p>
+          <p className="mt-1 line-clamp-1 max-w-sm text-sm leading-relaxed text-text-muted">
+            {current.blurb}
+          </p>
+        </div>
+
+        {n > 1 && (
+          <div className="order-last flex items-center justify-center gap-2 sm:order-none">
+            {projects.map((project, idx) => (
+              <button
+                key={project.name}
+                type="button"
+                aria-label={`Show ${project.name}`}
+                aria-current={idx === i}
+                onClick={() => setI(idx)}
+                className={`cursor-pointer rounded-full outline-none transition-all focus-visible:ring-2 focus-visible:ring-accent ${
+                  idx === i
+                    ? "h-2 w-6 bg-accent"
+                    : "h-2 w-2 bg-text-label/60 hover:bg-text"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+
+        <button
+          type="button"
+          onClick={onOpen}
+          className="inline-flex cursor-pointer items-center justify-center gap-1.5 justify-self-start rounded-chip border border-border bg-bg/80 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-text outline-none transition-colors hover:border-accent/60 hover:bg-accent hover:text-accent-ink focus-visible:ring-2 focus-visible:ring-accent sm:justify-self-end"
+        >
+          All projects
+          <span aria-hidden>→</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 
 function App() {
   const [phase, setPhase] = useState<Phase>("closed");
@@ -70,7 +153,6 @@ function App() {
 
   const expanded = phase === "open";
   const ease = "cubic-bezier(.16,1,.3,1)";
-  const featured = PROJECTS.find((project) => project.name === "filc") ?? PROJECTS[0];
   const mainProjects = MAIN_PROJECTS.flatMap((name) => {
     const project = PROJECTS.find((p) => p.name === name);
     return project ? [project] : [];
@@ -165,41 +247,44 @@ function App() {
               {mainProjects.map((project) => (
                 <Card
                   key={project.name}
-                  className="flex-1 overflow-hidden p-0! transition-colors hover:border-accent/60 has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-accent"
+                  className="group view-rise flex-1 overflow-hidden p-0! transition-colors hover:border-accent/60 has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-accent"
                 >
                   <button
                     type="button"
                     aria-label={`Open ${project.name} details`}
                     onClick={(e) => openProject(project, e.currentTarget)}
-                    className="group flex h-full w-full cursor-pointer flex-col overflow-hidden text-left outline-none"
+                    className="relative flex h-full min-h-40 w-full cursor-pointer flex-col justify-end overflow-hidden text-left outline-none"
                   >
-                    <div className="h-32 shrink-0 overflow-hidden border-b border-border sm:h-24">
-                      <img
-                        src={project.images[0]}
-                        alt={`${project.name} preview`}
-                        className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
-                      />
-                    </div>
-                    <div className="flex min-h-0 flex-1 flex-col gap-1.5 p-4">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <h2 className="truncate font-display text-xl font-semibold tracking-tight text-text">
+                    <img
+                      src={project.images[0]}
+                      alt={`${project.name} preview`}
+                      className="absolute inset-0 h-full w-full object-cover object-[50%_35%] transition-transform duration-700 group-hover:scale-[1.02]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
+                    {project.tags.slice(0, 2).map((tag, t) => (
+                      <span
+                        key={tag}
+                        className={`absolute top-3 flex items-center gap-1.5 bg-bg/70 px-2 py-1 text-[11px] text-text backdrop-blur-sm ${
+                          t === 0 ? "left-3" : "right-3"
+                        }`}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                        {tag}
+                      </span>
+                    ))}
+                    <div className="relative mt-auto flex w-full items-end justify-between gap-3 border-t border-border/60 bg-bg/85 p-3 backdrop-blur-sm">
+                      <div className="min-w-0">
+                        <p className="truncate font-display text-xl leading-none font-semibold tracking-tight text-text">
                           {project.name}
-                        </h2>
-                        <span
-                          aria-hidden
-                          className="shrink-0 font-mono text-xs text-text-label transition-[color,translate] group-hover:translate-x-0.5 group-hover:text-accent"
-                        >
-                          Details ↗
-                        </span>
+                        </p>
+                        <p className="mt-1 line-clamp-1 text-xs leading-relaxed text-text-muted">
+                          {project.blurb}
+                        </p>
                       </div>
-                      <p className="line-clamp-2 shrink-0 text-sm leading-5 text-text-muted">
-                        {project.blurb}
-                      </p>
-                      <div className="mt-auto flex flex-wrap items-center gap-1.5">
-                        {project.tags.slice(0, 3).map((tag) => (
-                          <TechBadge key={tag} name={tag} size="xs" />
-                        ))}
-                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-chip border border-border bg-bg/80 px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap text-text transition-colors group-hover:border-accent/60 group-hover:bg-accent group-hover:text-accent-ink">
+                        Details
+                        <span aria-hidden>→</span>
+                      </span>
                     </div>
                   </button>
                 </Card>
@@ -248,53 +333,12 @@ function App() {
                   </a>
                 </Card>
               ))}
-              {featured && (
-                <Card
-                  className="view-rise group overflow-hidden p-0! hover:border-accent/60 has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-accent lg:col-span-6"
-                  style={{ animationDelay: "200ms" }}
-                >
-                  <button
-                    type="button"
-                    onClick={openProjects}
-                    aria-label="Open the full project list"
-                    className="relative flex h-80 w-full cursor-pointer flex-col justify-end overflow-hidden text-left outline-none sm:h-44"
-                  >
-                    <img
-                      src={featured.images[0]}
-                      alt={`${featured.name} preview`}
-                      className="absolute inset-0 h-full w-full object-cover object-[50%_35%] transition-transform duration-700 group-hover:scale-[1.02]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
-                    <span className="absolute top-4 left-4 flex items-center gap-2 bg-bg/70 px-2 py-1 text-[11px] text-text backdrop-blur-sm">
-                      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                      timetable import
-                    </span>
-                    <span className="absolute top-4 right-4 flex items-center gap-2 bg-bg/70 px-2 py-1 text-[11px] text-text backdrop-blur-sm">
-                      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                      lesson merge
-                    </span>
-                    <div className="relative mt-auto flex w-full flex-col gap-3 border-t border-border/60 bg-bg/85 p-4 backdrop-blur-sm sm:flex-row sm:items-end sm:justify-between sm:gap-4">
-                      <div>
-                        <p className="font-display text-2xl leading-none font-semibold tracking-tight text-text">
-                          {featured.name}
-                        </p>
-                        <p className="mt-1 max-w-sm text-sm leading-relaxed text-text-muted">
-                          {featured.blurb}
-                        </p>
-                      </div>
-                      <div className="shrink-0 sm:text-right">
-                        <span className="inline-flex items-center gap-1.5 rounded-chip border border-border bg-bg/80 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-text transition-colors group-hover:border-accent/60 group-hover:bg-accent group-hover:text-accent-ink">
-                          View all {PROJECTS.length} projects
-                          <span aria-hidden>→</span>
-                        </span>
-                        <p className="mt-1.5 text-[11px] leading-snug text-text-muted">
-                          Opens the full list, each with details
-                        </p>
-                      </div>
-                    </div>
-                  </button>
-                </Card>
-              )}
+              <Card
+                className="view-rise overflow-hidden p-0! transition-colors hover:border-accent/60 lg:col-span-6"
+                style={{ animationDelay: "200ms" }}
+              >
+                <FeaturedCarousel projects={PROJECTS} onOpen={openProjects} />
+              </Card>
             </div>
           </div>
         </main>

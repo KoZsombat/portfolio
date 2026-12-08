@@ -2,7 +2,7 @@
 const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
 
 // The two projects shown on the home page, in this order.
-export const MAIN_PROJECTS = ["nutrition-app", "petrik.hu"];
+export const MAIN_PROJECTS = ["filc", "QuitLARP"];
 
 export const SOCIALS = [
   {
@@ -66,7 +66,7 @@ export const PROJECTS = [
     description:
       "A platform for running coding assessments. Candidates work in the browser with a Monaco editor, and their code runs inside sandboxed containers isolated with gVisor. The Go backend handles auth, sessions, assessments and email, and the React frontend covers the dashboard, assessment creation, repositories and previews.",
     role: "Built much of the frontend: the dashboard, landing and pricing pages, navbars, the assessment preview page, the branding and ASCII desert backgrounds, and the Monaco theme. I made every page responsive on mobile, and set up the gVisor sandbox daemon with a pinned, checksum-verified release.",
-    tags: ["Go", "TypeScript", "React"],
+    tags: ["Go", "React 19", "TypeScript"],
     repo: "https://github.com/Church-of-the-LARP/QuitLARP",
   },
   {
