@@ -213,7 +213,7 @@ function App() {
                 </h1>
                 <p className="max-w-md text-sm leading-relaxed text-text-muted">
                   I work across the whole path: schema, API, UI and deploy, and
-                  I like building things that either help me or anyone.
+                  I like building things that either help me or anyone else.
                 </p>
               </Card>
               <div
@@ -229,9 +229,7 @@ function App() {
                           <p className="text-lg leading-tight font-semibold tracking-tight text-balance text-text">
                             {item.title}
                           </p>
-                          <p className="text-sm text-text-muted">
-                            {item.meta}
-                          </p>
+                          <p className="text-sm text-text-muted">{item.meta}</p>
                         </div>
                       ))}
                     </div>
@@ -317,9 +315,7 @@ function App() {
                     className="flex flex-col gap-1 outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <div className="flex items-start justify-between">
-                      <p className="font-semibold text-text">
-                        {social.name}
-                      </p>
+                      <p className="font-semibold text-text">{social.name}</p>
                       <span
                         aria-hidden
                         className="text-text-label transition-[color,translate] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"

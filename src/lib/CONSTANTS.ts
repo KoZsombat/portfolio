@@ -98,7 +98,7 @@ export type Project = (typeof PROJECTS)[number];
 
 export const NOW = {
   title: "Under the hood.",
-  body: "I'm learning C and Go, and going deeper into the fundamentals. I like understanding what the tools are built on, not just using them.",
+  body: "I'm currently learning C and Go, mostly out of curiosity about what's underneath the tools I use. Lately I've also been getting into AI, learning how the models and agents work while building small checks to keep the code they write from turning into slop.",
 };
 
 export const BACKGROUND = [
