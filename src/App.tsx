@@ -206,7 +206,7 @@ function App() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-6">
               <Card className="view-rise flex flex-col justify-between gap-5 hover:border-border-hover sm:col-span-2">
                 <p className="text-base leading-relaxed text-text-muted sm:text-lg">
-                  Software Engineer
+                  Full-stack Developer
                 </p>
                 <h1 className="font-display text-5xl leading-[0.95] font-semibold tracking-tighter text-text sm:text-6xl xl:text-7xl">
                   Zsombor Kovács
